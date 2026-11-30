@@ -4,7 +4,9 @@ Multiplayer Serbian word-chain game you host on your own computer.
 
 ## Run it
 
-Double-click **start.bat** (it installs dependencies the first time). Double-click **stop.bat**, or close the server window, to stop it.
+1. Download the repo (Code → Download ZIP) and unzip it, or `git clone` it.
+2. Double-click **install.bat**. It checks for Node.js (and offers to install it with winget if it is missing), then installs the game files.
+3. Double-click **start.bat** to start the server. Double-click **stop.bat**, or close the server window, to stop it.
 
 Or from a terminal: `npm install` then `npm start`.
 
