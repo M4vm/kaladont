@@ -20,9 +20,3 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
----
-
-Third-party data in this repository keeps its own license:
-
-- data/sr_50k.txt: Serbian word frequencies from FrequencyWords by Hermit Dave
-  (https://github.com/hermitdave/FrequencyWords), CC BY-SA 4.0.
