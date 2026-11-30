@@ -43,3 +43,7 @@ To use a different port, run `$env:PORT=8080; npm start`.
 Words are checked against the `dictionary-sr-latn` Hunspell word list (~250k words, including inflected forms).
 
 Players can type without diacritics: accepted words are shown with their proper spelling (`zaba` → `žaba`, `sesir` → `šešir`, `djak` → `đak`). When both spellings are real words, the more common one wins, using `data/sr_50k.txt` from [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (OpenSubtitles, CC BY-SA 4.0). A word typed as a real word is only changed when the other spelling is at least twice as common, so `kasa` stays `kasa`. Typing the diacritic yourself always wins.
+
+## License
+
+The code is released under the [MIT License](LICENSE). `data/sr_50k.txt` comes from [FrequencyWords](https://github.com/hermitdave/FrequencyWords) and stays under CC BY-SA 4.0. The `dictionary-sr-latn` package installed by npm has its own license.
