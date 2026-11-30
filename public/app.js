@@ -205,7 +205,17 @@ $('#set-min').onchange = (e) => sendSettings({ minLength: Number(e.target.value)
 $('#set-mode').onchange = (e) => sendSettings({ wordMode: e.target.value });
 $('#set-kaladont').onchange = (e) => sendSettings({ kaladontRule: e.target.checked });
 $('#set-slang').onchange = (e) => sendSettings({ slang: e.target.checked });
-$('#set-custom').onchange = (e) => sendSettings({ customWords: e.target.value });
+// Send custom words shortly after the host stops typing (and on blur), so the
+// count and everyone else's view stay current while the box is still focused.
+let customTimer = null;
+$('#set-custom').oninput = (e) => {
+  clearTimeout(customTimer);
+  customTimer = setTimeout(() => sendSettings({ customWords: e.target.value }), 400);
+};
+$('#set-custom').onchange = (e) => {
+  clearTimeout(customTimer);
+  sendSettings({ customWords: e.target.value });
+};
 
 $('#start-btn').onclick = () => {
   // Commit any custom words still being typed before starting.
