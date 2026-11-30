@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kaladont</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&family=JetBrains+Mono:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <button id="mute" class="mute" title="Sound on/off" aria-label="Toggle sound"></button>
+
+  <!-- Home -->
+  <section id="screen-home" class="screen home">
+    <h1 class="logo">kalado<mark>nt</mark></h1>
+    <div class="home-buttons">
+      <button class="btn big" id="go-join">Join lobby</button>
+      <button class="btn big primary" id="go-host">Host lobby</button>
+    </div>
+  </section>
+
+  <!-- Join / host form -->
+  <section id="screen-form" class="screen narrow" hidden>
+    <button class="link back" data-back>&larr; Back</button>
+    <h2 id="form-title">Join lobby</h2>
+    <form id="entry-form" autocomplete="off">
+      <label id="code-field">Lobby code
+        <input id="in-code" class="code-input" maxlength="4" placeholder="ABCD" autocapitalize="characters" spellcheck="false" />
+      </label>
+      <label>Username
+        <input id="in-name" maxlength="16" placeholder="Your name" spellcheck="false" />
+      </label>
+      <p class="error" id="form-error"></p>
+      <button class="btn big primary" id="form-submit" type="submit">Join</button>
+    </form>
+  </section>
+
+  <!-- Lobby -->
+  <section id="screen-lobby" class="screen" hidden>
+    <header class="bar">
+      <button class="link" data-leave>&larr; Leave</button>
+      <button type="button" class="code-chip" title="Copy lobby code">Lobby <strong id="lobby-code">----</strong></button>
+    </header>
+    <div class="lobby-grid">
+      <div class="card">
+        <h3>Players <span class="muted" id="player-count"></span></h3>
+        <ul id="lobby-players" class="player-list"></ul>
+        <p class="muted small">Friends join with the code above</p>
+      </div>
+      <div class="card">
+        <h3>Settings <span class="muted small" id="settings-note"></span></h3>
+        <div class="setting">
+          <span>Time per turn</span>
+          <select id="set-time">
+            <option value="0">No limit</option>
+            <option value="15">15 s</option><option value="20">20 s</option>
+            <option value="30">30 s</option><option value="45">45 s</option>
+            <option value="60">60 s</option><option value="90">90 s</option>
+          </select>
+        </div>
+        <div class="setting">
+          <span>Minimum letters</span>
+          <select id="set-min">
+            <option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+          </select>
+        </div>
+        <div class="setting">
+          <span>Accepted words</span>
+          <select id="set-mode">
+            <option value="dictionary">Dictionary + custom words</option>
+            <option value="custom">Custom words only</option>
+            <option value="free">Anything (honor system)</option>
+          </select>
+        </div>
+        <label class="setting check">
+          <span>Kaladont rule <small class="muted">— a word ending in "nt" knocks out the next player</small></span>
+          <input type="checkbox" id="set-kaladont" />
+        </label>
+        <label class="setting check" id="slang-row">
+          <span>Slang words <small class="muted" id="slang-hint">— kinta, keva, smor, žurka, pljuga…</small></span>
+          <input type="checkbox" id="set-slang" />
+        </label>
+        <label class="stack">Custom words <small class="muted" id="custom-count"></small>
+          <textarea id="set-custom" rows="4" placeholder="Extra words to allow, separated by commas or new lines (slang, names, inside jokes...)"></textarea>
+        </label>
+        <p class="error" id="lobby-error"></p>
+        <button class="btn big primary" id="start-btn">Start game</button>
+        <p class="muted center" id="wait-host">Waiting for the host to start&hellip;</p>
+      </div>
+    </div>
+    <details class="rules card">
+      <summary>How to play</summary>
+      <ul>
+        <li>Players take turns saying a word that starts with the <b>last two letters</b> of the previous word: <span class="ex">ka<mark>ša</mark> → šat<mark>or</mark> → orm<mark>ar</mark></span></li>
+        <li><b>lj</b>, <b>nj</b> and <b>dž</b> count as one letter (<span class="ex">konj</span> ends in <b>o-nj</b>). You can type without č/ć/š/ž/đ, or in Cyrillic.</li>
+        <li>With <b>Slang words</b> on, common slang like <span class="ex">kinta</span>, <span class="ex">keva</span> or <span class="ex">smor</span> counts too.</li>
+        <li>No repeating words. Run out of time or give up and you're out — the next player starts a fresh word.</li>
+        <li><b>Kaladont!</b> Play a word ending in <b>nt</b> (like <span class="ex">kaladont</span> after a word ending in "ka") and the next player is knocked out, since nothing starts with "nt".</li>
+        <li>Last player standing wins.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- Game -->
+  <section id="screen-game" class="screen" hidden>
+    <header class="bar">
+      <button class="link" data-leave>&larr; Leave</button>
+      <button type="button" class="code-chip" title="Copy lobby code">Lobby <strong id="game-code">----</strong></button>
+    </header>
+    <ul id="turn-order" class="turn-order"></ul>
+
+    <div class="stage card">
+      <div id="timer" class="timer"><div class="timer-track"><div id="timer-fill"></div></div><span id="timer-text"></span></div>
+      <p class="muted small" id="stage-label">Current word</p>
+      <div id="current-word" class="current-word"></div>
+      <p id="turn-msg" class="turn-msg"></p>
+      <form id="word-form" class="word-form" autocomplete="off">
+        <input id="in-word" maxlength="40" spellcheck="false" autocapitalize="off" />
+        <button class="btn primary" type="submit">Play</button>
+      </form>
+      <p class="error" id="word-error"></p>
+      <button class="link danger" id="giveup">Give up</button>
+    </div>
+
+    <div class="card">
+      <h3>Word chain</h3>
+      <ol id="history" class="history"></ol>
+    </div>
+
+    <div id="over" class="over" hidden>
+      <div class="over-box card">
+        <p class="muted">Winner</p>
+        <h2 id="winner-name"></h2>
+        <p class="muted" id="over-stats"></p>
+        <button class="btn big primary" id="to-lobby">Back to lobby</button>
+        <p class="muted" id="over-wait">Waiting for the host&hellip;</p>
+      </div>
+    </div>
+  </section>
+
+  <div id="toasts" class="toasts"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="sounds.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
